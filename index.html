@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoListen MY | Form 5 English Listening Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 50%, #e0f2fe 100%);
+      min-height: 100vh;
+    }
+
+    /* Soundwave Animation */
+    @keyframes wave {
+      0%, 100% { height: 8px; }
+      50% { height: 28px; }
+    }
+    .wave-bar {
+      width: 4px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: #10b981;
+      transition: height 0.2s ease;
+    }
+    .playing .wave-bar:nth-child(1) { animation: wave 0.8s infinite ease-in-out 0.0s; }
+    .playing .wave-bar:nth-child(2) { animation: wave 0.8s infinite ease-in-out 0.15s; }
+    .playing .wave-bar:nth-child(3) { animation: wave 0.8s infinite ease-in-out 0.3s; }
+    .playing .wave-bar:nth-child(4) { animation: wave 0.8s infinite ease-in-out 0.45s; }
+    .playing .wave-bar:nth-child(5) { animation: wave 0.8s infinite ease-in-out 0.2s; }
+    .playing .wave-bar:nth-child(6) { animation: wave 0.8s infinite ease-in-out 0.35s; }
+    .playing .wave-bar:nth-child(7) { animation: wave 0.8s infinite ease-in-out 0.1s; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-200">
+          <!-- Leaf + Headphones SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0118 0v6" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight text-slate-900 leading-none">EcoListen <span class="text-emerald-600">MY</span></h1>
+          <p class="text-xs text-slate-500 font-medium mt-0.5">Form 5 SPM Listening • Pollution in Malaysia</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openLeaderboardModal()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <span>🏆</span>
+          <span>Rankings</span>
+        </button>
+
+        <button onclick="copySourceForCanva()" id="copyCodeBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="Copy single-file HTML for Canva Code">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span class="hidden sm:inline">Copy Code</span>
+        </button>
+
+        <div id="userBadge" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span id="headerUsername" class="text-xs sm:text-sm font-bold text-emerald-900">Student</span>
+          <button onclick="logoutUser()" class="text-xs text-emerald-600 hover:text-emerald-800 underline ml-1">Switch</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 animate-pop">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Notification message</span>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- SCREEN 1: LOGIN SCREEN -->
+    <section id="loginScreen" class="animate-pop">
+      <div class="bg-white rounded-3xl shadow-xl shadow-emerald-900/5 border border-emerald-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 p-6 sm:p-10 text-white">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-wider mb-3">
+            🇲🇾 SPM English Listening Practice • Form 5
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+            Pollution in Malaysia: Causes, Effects & Solutions
+          </h2>
+          <p class="text-emerald-50 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Sharpen your listening skills across 45 progressive tasks (Easy → Difficult). Listen carefully to each audio clip—you get <strong>2 attempts per question</strong> before moving on!
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-10 grid md:grid-cols-5 gap-8 items-center">
+          <div class="md:col-span-3 space-y-5">
+            <div>
+              <label for="usernameInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Enter Your Student Username <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="usernameInput"
+                maxlength="24"
+                placeholder="e.g. Amirul_5Sains1"
+                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none text-base font-semibold transition"
+                onkeydown="if(event.key==='Enter') handleLogin()"
+              />
+              <p id="loginError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">
+                Please enter a username (at least 2 characters) to start.
+              </p>
+            </div>
+
+            <div>
+              <label for="classSelect" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Select Form 5 Class Stream (Optional)
+              </label>
+              <select id="classSelect" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm font-medium bg-white">
+                <option value="5 Science">Form 5 Science (Sains)</option>
+                <option value="5 Technology">Form 5 Technology (Teknologi)</option>
+                <option value="5 Accounting">Form 5 Accounting (Perakaunan)</option>
+                <option value="5 Arts">Form 5 Arts & Humanities (Kemanusiaan)</option>
+              </select>
+            </div>
+
+            <button
+              onclick="handleLogin()"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+            >
+              <span>Log In & Choose Challenge</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+
+          <!-- Game Rules Card -->
+          <div class="md:col-span-2 bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3.5">
+            <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
+              <span>📋</span> How To Play
+            </h3>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span>Press <strong>Play Audio</strong> to hear the spoken passage about Malaysian environmental issues.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span>You have <strong>2 Attempts</strong> per task: 1st try = <strong>100 pts</strong>, 2nd try = <strong>50 pts</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span>Tasks scale from <strong>Easy (1–5)</strong> to <strong>Medium (6–10)</strong> and <strong>Difficult (11–15)</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <span>Compare your score & accuracy on the live <strong>Form 5 Ranking Board</strong>.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MODE SELECTION HUB -->
+    <section id="menuScreen" class="hidden animate-pop space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Welcome back, Listener!</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
+            Ready, <span id="welcomeName" class="text-emerald-600">Student</span>?
+          </h2>
+          <p class="text-sm text-slate-500 mt-1">Select a listening game mode below. Each mode contains 15 graded questions.</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-right shrink-0">
+          <div class="text-xs font-semibold text-emerald-700">Your Best Total Score</div>
+          <div id="userBestScoreDisplay" class="text-2xl font-extrabold text-emerald-900">0 pts</div>
+          <div id="userRankPreview" class="text-xs font-medium text-emerald-600">Rank: —</div>
+        </div>
+      </div>
+
+      <!-- 3 Game Modes Grid -->
+      <div class="grid md:grid-cols-3 gap-5">
+        <!-- Mode 1: MCQ -->
+        <div class="bg-white rounded-3xl p-6 border-2 border-slate-100 hover:border-emerald-400 shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold">🎧</span>
+              <span id="badge-mcq" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">15 Tasks</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-emerald-700 transition">1. Multiple Choice</h3>
+            <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+              Listen to audio reports on Malaysian haze, rivers, and waste policies, then choose the best option (A–D).
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <div class="flex justify-between text-xs font-semibold text-slate-500 mb-3">
+              <span>Max Score: 1,500 pts</span>
+              <span id="best-mcq" class="text-emerald-600">Best: —</span>
+            </div>
+            <button onclick="startGame('mcq')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-md shadow-emerald-600/20">
+              Start Multiple Choice →
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 2: True / False -->
+        <div class="bg-white rounded-3xl p-6 border-2 border-slate-100 hover:border-teal-400 shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl font-bold">⚖️</span>
+              <span id="badge-tf" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">15 Tasks</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-teal-700 transition">2. True or False</h3>
+            <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+              Verify factual statements against spoken clips covering mangroves, e-waste, leachate, and solar energy.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <div class="flex justify-between text-xs font-semibold text-slate-500 mb-3">
+              <span>Max Score: 1,500 pts</span>
+              <span id="best-tf" class="text-teal-600">Best: —</span>
+            </div>
+            <button onclick="startGame('tf')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition shadow-md shadow-teal-600/20">
+              Start True / False →
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 3: Fill in the Blanks -->
+        <div class="bg-white rounded-3xl p-6 border-2 border-slate-100 hover:border-cyan-400 shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-2xl font-bold">✍️</span>
+              <span id="badge-fib" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">15 Tasks</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-cyan-700 transition">3. Fill in the Blanks</h3>
+            <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+              Catch the exact key vocabulary spoken in the audio and type the missing word accurately (with spelling hint on 2nd try).
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <div class="flex justify-between text-xs font-semibold text-slate-500 mb-3">
+              <span>Max Score: 1,500 pts</span>
+              <span id="best-fib" class="text-cyan-600">Best: —</span>
+            </div>
+            <button onclick="startGame('fib')" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-sm transition shadow-md shadow-cyan-600/20">
+              Start Fill in Blanks →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 45-Question Marathon Option -->
+      <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-2xl shrink-0">🔥</div>
+          <div>
+            <h4 class="font-extrabold text-lg">Full SPM Listening Marathon (All 45 Tasks)</h4>
+            <p class="text-xs sm:text-sm text-slate-300">Complete Multiple Choice, True/False, and Fill in the Blanks in one continuous session.</p>
+          </div>
+        </div>
+        <button onclick="startGame('all')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">
+          Play All 45 Tasks
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE GAMEPLAY ARENA -->
+    <section id="gameScreen" class="hidden animate-pop space-y-5">
+      <!-- Top HUD -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="confirmQuitGame()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition" title="Back to Menu">
+            ← Menu
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="hudModeTitle" class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Multiple Choice</span>
+              <span id="hudDifficultyBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Easy</span>
+            </div>
+            <div class="text-sm font-bold text-slate-800 mt-0.5">
+              Question <span id="hudQIndex">1</span> of <span id="hudQTotal">15</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attempts Remaining Indicator (2x Attempts Rule) -->
+        <div class="flex items-center gap-4">
+          <div class="bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+            <span class="text-xs font-bold text-amber-800">Attempts Left:</span>
+            <div id="attemptsHearts" class="flex items-center gap-1 text-base">
+              <span>❤️</span><span>❤️</span>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-right">
+            <span class="text-xs font-bold text-emerald-700 block leading-none">Score</span>
+            <span id="hudScore" class="text-base font-extrabold text-emerald-950">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300" style="width: 6.6%"></div>
+      </div>
+
+      <!-- Main Question Card -->
+      <div id="questionCard" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 border border-slate-100 space-y-6">
+
+        <!-- Listening Audio Player Box -->
+        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200/80 rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <button
+                id="playAudioBtn"
+                onclick="playCurrentAudio()"
+                class="w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-lg shadow-emerald-600/30 transition transform active:scale-95 shrink-0"
+                aria-label="Listen to audio"
+              >
+                <svg id="playIcon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Listening Audio Clip</span>
+                  <div id="soundWave" class="flex items-center gap-1 h-7 px-2">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                  </div>
+                </div>
+                <p id="audioStatusText" class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">
+                  Click the green play button to listen carefully before answering.
+                </p>
+              </div>
+            </div>
+
+            <!-- Speed & Replay Controls -->
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button
+                onclick="toggleSpeechRate()"
+                id="speedBtn"
+                class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition"
+                title="Switch playback speed"
+              >
+                Speed: 1.0x
+              </button>
+              <button
+                onclick="playCurrentAudio()"
+                class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition"
+              >
+                🔁 Replay
+              </button>
+            </div>
+          </div>
+
+          <!-- Transcript Box (Hidden until question is resolved to ensure genuine listening test) -->
+          <div id="transcriptRevealBox" class="hidden mt-4 pt-3.5 border-t border-emerald-200/80 text-xs sm:text-sm text-slate-700 bg-white/70 rounded-xl p-3.5">
+            <span class="font-bold text-emerald-800 uppercase text-xs tracking-wider block mb-1">📜 Audio Transcript:</span>
+            <p id="transcriptText" class="italic leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Question Prompt -->
+        <div>
+          <span id="questionCategoryLabel" class="text-xs font-bold uppercase tracking-wider text-slate-400">Comprehension Question</span>
+          <h3 id="questionPrompt" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 leading-snug">
+            Loading question...
+          </h3>
+        </div>
+
+        <!-- Dynamic Answer Area (MCQ / True-False / Fill in the Blanks) -->
+        <div id="answerArea" class="space-y-3"></div>
+
+        <!-- Feedback Banner (Attempt 1 Warning / Correct / Final Incorrect) -->
+        <div id="feedbackBanner" class="hidden rounded-2xl p-4 border-2 animate-pop">
+          <div class="flex items-start gap-3">
+            <span id="feedbackIcon" class="text-2xl shrink-0">✅</span>
+            <div class="flex-1">
+              <h4 id="feedbackTitle" class="font-extrabold text-base">Feedback Title</h4>
+              <p id="feedbackMessage" class="text-sm mt-1 leading-relaxed">Detailed feedback goes here.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Question Action Bar (Locked until answered right OR 2 attempts used) -->
+        <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+          <span id="lockHintText" class="text-xs font-semibold text-slate-400">
+            🔒 Answer correctly or use your 2 attempts to unlock Next Question
+          </span>
+          <button
+            id="nextQuestionBtn"
+            onclick="goToNextQuestion()"
+            disabled
+            class="px-6 py-3.5 rounded-2xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed transition flex items-center gap-2"
+          >
+            <span>Next Question</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: RESULTS, FEEDBACK & OVERALL RANKING -->
+    <section id="resultsScreen" class="hidden animate-pop space-y-6">
+      <!-- Score Hero Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-emerald-100 text-center relative overflow-hidden">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-100 text-3xl mb-3">🎓</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Challenge Completed!</h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Well done, <span id="resultUsername" class="font-bold text-emerald-700">Student</span>! Here is your performance & overall ranking.
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-emerald-700 uppercase">Round Score</div>
+            <div id="resRoundScore" class="text-2xl font-extrabold text-emerald-950 mt-1">0</div>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-sky-700 uppercase">Accuracy</div>
+            <div id="resAccuracy" class="text-2xl font-extrabold text-sky-950 mt-1">0%</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-amber-700 uppercase">1st vs 2nd Try</div>
+            <div id="resAttemptsBreakdown" class="text-lg font-extrabold text-amber-950 mt-1.5">0 / 0</div>
+          </div>
+          <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-purple-700 uppercase">Overall Rank</div>
+            <div id="resOverallRank" class="text-2xl font-extrabold text-purple-950 mt-1">#1</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 mt-6">
+          <button onclick="goHome()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+            Play Another Mode
+          </button>
+          <button onclick="replaySameMode()" class="px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+            Retry This Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Overall Ranking Table (Logged-in User vs Existing Users) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🏆</span> Overall Form 5 Ranking Leaderboard
+            </h3>
+            <p class="text-xs text-slate-500">Ranked by cumulative best scores across all three listening modes (Max: 4,500 pts)</p>
+          </div>
+        </div>
+        <div id="resultsLeaderboardContainer" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Detailed Correct vs Incorrect Question Review -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100">
+        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-1">📋 Question-by-Question Feedback Review</h3>
+        <p class="text-xs text-slate-500 mb-5">Review your answers, attempts used, correct solutions, and full audio scripts.</p>
+        <div id="reviewListContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- LEADERBOARD MODAL (Accessible anytime from top bar) -->
+  <div id="leaderboardModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-extrabold flex items-center gap-2">🏆 Form 5 Student Rankings</h3>
+          <p class="text-xs text-amber-100 mt-0.5">Live standings of all registered EcoListen MY players</p>
+        </div>
+        <button onclick="closeLeaderboardModal()" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-lg">✕</button>
+      </div>
+      <div id="modalLeaderboardBody" class="p-5 sm:p-6 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- QUIT CONFIRMATION MODAL -->
+  <div id="quitModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3">⚠️</div>
+      <h3 class="text-lg font-extrabold text-slate-900">Leave Current Session?</h3>
+      <p class="text-sm text-slate-500 mt-1">Your progress in this uncompleted round will not be saved to the leaderboard.</p>
+      <div class="grid grid-cols-2 gap-3 mt-5">
+        <button onclick="document.getElementById('quitModal').classList.add('hidden')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-700">Continue</button>
+        <button onclick="confirmQuitAction()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 font-bold text-sm text-white">Exit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE QUESTION BANK (45 TASKS: 15 MCQ, 15 TRUE/FALSE, 15 FILL BLANKS)
+    // =========================================================================
+    const QUESTION_BANK = {
+      mcq: [
+        // EASY (1-5)
+        {
+          id: "MCQ-1",
+          difficulty: "Easy",
+          script: "Every year during the dry season, thick smoke drifts across the sea into Malaysia, causing the Air Pollutant Index to reach unhealthy levels. Many schools have to close temporarily.",
+          prompt: "What environmental problem is being described?",
+          options: ["Flash floods", "Transboundary haze", "Oil spills", "Noise pollution"],
+          answer: 1,
+          explanation: "Thick smoke drifting across the sea into Malaysia during the dry season refers to transboundary haze."
+        },
+        {
+          id: "MCQ-2",
+          difficulty: "Easy",
+          script: "In major cities like Kuala Lumpur and Johor Bahru, heavy traffic congestion is a daily sight. Exhaust fumes from cars and lorries release large amounts of carbon monoxide into the air.",
+          prompt: "What is the main cause of urban air pollution mentioned?",
+          options: ["Open burning", "Factory waste", "Motor vehicles", "Construction dust"],
+          answer: 2,
+          explanation: "Exhaust fumes from cars and lorries (motor vehicles) release carbon monoxide in major cities."
+        },
+        {
+          id: "MCQ-3",
+          difficulty: "Easy",
+          script: "Many Malaysian rivers turn murky and toxic when illegal factories dump untreated chemical waste directly into the water instead of using proper treatment plants.",
+          prompt: "How do illegal factories pollute Malaysian rivers?",
+          options: ["By dumping untreated chemical waste", "By building dams across rivers", "By overfishing in freshwater areas", "By planting trees along riverbanks"],
+          answer: 0,
+          explanation: "Illegal factories pollute rivers by discharging untreated chemical waste directly into waterways."
+        },
+        {
+          id: "MCQ-4",
+          difficulty: "Easy",
+          script: "To reduce single-use plastic waste, many supermarkets in Selangor and Penang now charge customers twenty sen for every plastic bag and encourage shoppers to bring reusable totes.",
+          prompt: "What solution is used to reduce plastic bag usage?",
+          options: ["Giving free plastic bags on weekends", "Charging a fee for plastic bags", "Burning plastic waste in landfills", "Banning all supermarkets from selling groceries"],
+          answer: 1,
+          explanation: "Supermarkets charge twenty sen per plastic bag to discourage single-use plastics."
+        },
+        {
+          id: "MCQ-5",
+          difficulty: "Easy",
+          script: "During periods of severe haze, doctors advise Malaysians to wear N95 face masks outdoors and drink plenty of water to prevent asthma attacks and breathing difficulties.",
+          prompt: "Which health issue is directly linked to severe haze in the clip?",
+          options: ["Hearing loss", "Skin cancer", "Breathing difficulties", "Food poisoning"],
+          answer: 2,
+          explanation: "Severe haze triggers asthma attacks and breathing difficulties."
+        },
+        // MEDIUM (6-10)
+        {
+          id: "MCQ-6",
+          difficulty: "Medium",
+          script: "When hills are cleared illegally for agriculture or housing development in places like Cameron Highlands, heavy rain washes loose topsoil into nearby rivers, making them shallow and increasing the risk of mudslides.",
+          prompt: "What is the chain effect of illegal hill clearing?",
+          options: ["Soil erosion leads to shallow rivers and mudslides", "River water becomes cleaner and deeper", "Rainfall decreases significantly in highland areas", "Agricultural crops grow faster without trees"],
+          answer: 0,
+          explanation: "Clearing hills loosens topsoil, which washes into rivers (making them shallow) and raises mudslide risks."
+        },
+        {
+          id: "MCQ-7",
+          difficulty: "Medium",
+          script: "Instead of dumping leftover food into landfills where it produces harmful methane gas, several local councils in Malaysia have introduced community composting programmes to turn food scraps into organic fertiliser.",
+          prompt: "Why is composting promoted as a waste management solution?",
+          options: ["It increases the size of local landfills", "It turns food waste into fertiliser and cuts methane emissions", "It requires burning organic waste at high temperatures", "It replaces all chemical factories in Malaysia"],
+          answer: 1,
+          explanation: "Composting converts food scraps into organic fertiliser while reducing landfill methane gas."
+        },
+        {
+          id: "MCQ-8",
+          difficulty: "Medium",
+          script: "Malaysia has one of the highest rates of plastic consumption in Southeast Asia. When plastic bottles and wrappers clog urban drains, rainwater cannot flow properly, triggering sudden flash floods during monsoon storms.",
+          prompt: "How does plastic litter contribute to flash floods?",
+          options: ["It absorbs rainwater and expands", "It blocks drainage systems and stops water flow", "It melts and mixes with river water", "It attracts heavy monsoon clouds"],
+          answer: 1,
+          explanation: "Plastic bottles and wrappers clog urban drains, preventing rainwater from draining during heavy rain."
+        },
+        {
+          id: "MCQ-9",
+          difficulty: "Medium",
+          script: "To encourage the switch to cleaner transport, the Malaysian government offers tax exemptions for electric vehicles and continues expanding the MRT and LRT rail networks across the Klang Valley.",
+          prompt: "What is the main goal of expanding the MRT and LRT networks?",
+          options: ["To increase petrol sales nationwide", "To reduce reliance on private cars and lower carbon emissions", "To replace all domestic flights in Malaysia", "To create more parking spaces in city centres"],
+          answer: 1,
+          explanation: "Expanding rail transit encourages cleaner transport and lowers vehicle carbon emissions."
+        },
+        {
+          id: "MCQ-10",
+          difficulty: "Medium",
+          script: "In 2019, illegal dumping of toxic chemical waste into Sungai Kim Kim in Johor released poisonous fumes that forced over a hundred schools to close and sent thousands of students to the hospital.",
+          prompt: "What does the Sungai Kim Kim incident demonstrate about water pollution?",
+          options: ["River pollution only affects fish and aquatic plants", "Chemical water pollution can also cause severe airborne health crises", "Toxic waste dissolves harmlessly in fast-flowing rivers", "Only rural areas are affected by industrial dumping"],
+          answer: 1,
+          explanation: "Toxic chemicals dumped in Sungai Kim Kim released poisonous fumes, causing a major public health emergency."
+        },
+        // DIFFICULT (11-15)
+        {
+          id: "MCQ-11",
+          difficulty: "Difficult",
+          script: "While peatland fires in neighbouring countries are a major trigger for transboundary haze, local open burning of agricultural residue and rubbish in Malaysia also compounds the problem, especially during the dry southwest monsoon when wind patterns trap pollutants over the peninsula.",
+          prompt: "Based on the speaker, which statement best explains Malaysia's haze situation?",
+          options: ["Haze is caused solely by foreign agricultural fires", "Domestic open burning and monsoon weather patterns worsen regional haze", "The southwest monsoon completely clears away air pollutants", "Agricultural residue has no impact on local air quality"],
+          answer: 1,
+          explanation: "Both regional peatland fires and local open burning combine with dry southwest monsoon winds to trap haze."
+        },
+        {
+          id: "MCQ-12",
+          difficulty: "Difficult",
+          script: "Under the amended Environmental Quality Act, Malaysian authorities can now impose fines of up to ten million ringgit and mandatory prison sentences on individuals or companies caught polluting inland waters, reflecting a shift from mild penalties to strict deterrence.",
+          prompt: "How has Malaysia's legal approach to water pollution changed?",
+          options: ["Companies are now allowed to pay small fees to dump waste", "Penalties have been strengthened to include heavy fines and mandatory jail time", "Enforcement has been handed over entirely to private companies", "Prison sentences for water polluters have been abolished"],
+          answer: 1,
+          explanation: "The amended Environmental Quality Act enforces fines up to RM10 million and mandatory jail sentences."
+        },
+        {
+          id: "MCQ-13",
+          difficulty: "Difficult",
+          script: "Microplastics—tiny fragments broken down from larger plastic debris—have been detected in commercial fish caught off Malaysian coasts. Because these particles absorb toxic chemicals and enter the human food chain, marine pollution poses a direct threat to public health.",
+          prompt: "Why are microplastics considered a threat to human health?",
+          options: ["They cause immediate food allergies in coastal towns", "They carry toxins into seafood that humans eventually consume", "They block sunlight from reaching coral reefs", "They increase the salt content of seawater"],
+          answer: 1,
+          explanation: "Microplastics absorb toxic chemicals, are eaten by fish, and enter the human food chain."
+        },
+        {
+          id: "MCQ-14",
+          difficulty: "Difficult",
+          script: "E-waste, such as discarded smartphones and broken laptops, contains hazardous heavy metals like lead and mercury. Rather than throwing them into regular household bins, Malaysians are urged to send e-waste to licensed collection centres managed by the Department of Environment.",
+          prompt: "Why should e-waste be separated from regular household rubbish?",
+          options: ["Regular rubbish bins are too small for electronic devices", "Licensed centres resell old phones to schools", "Improper disposal allows toxic heavy metals to leak into soil and groundwater", "E-waste decomposes too quickly in standard landfills"],
+          answer: 2,
+          explanation: "Electronics contain hazardous heavy metals like lead and mercury that require licensed disposal."
+        },
+        {
+          id: "MCQ-15",
+          difficulty: "Difficult",
+          script: "Transitioning to renewable energy under Malaysia's National Energy Transition Roadmap reduces dependence on coal-fired power plants. However, experts warn that without improving energy efficiency in homes and factories, rising electricity demand will still slow down carbon reduction targets.",
+          prompt: "What condition do experts say is necessary for renewable energy policies to succeed?",
+          options: ["Building more coal-fired power plants as backup", "Combining clean energy adoption with better energy efficiency", "Restricting electricity usage exclusively to factories", "Abandoning national carbon reduction targets"],
+          answer: 1,
+          explanation: "Experts emphasize pairing renewable energy transition with improved energy efficiency in homes and factories."
+        }
+      ],
+
+      tf: [
+        // EASY (1-5)
+        {
+          id: "TF-1",
+          difficulty: "Easy",
+          script: "Pouring used cooking oil directly down the kitchen sink clogs drains and pollutes local waterways.",
+          prompt: "Statement: Pouring used cooking oil down the sink helps keep drains clean.",
+          answer: false,
+          explanation: "False. Used cooking oil solidifies, clogs pipes, and pollutes rivers and waterways."
+        },
+        {
+          id: "TF-2",
+          difficulty: "Easy",
+          script: "Planting mangrove trees along Malaysian coastlines helps protect beaches from erosion and provides habitats for marine life.",
+          prompt: "Statement: Mangrove trees help prevent coastal erosion.",
+          answer: true,
+          explanation: "True. Mangrove root systems stabilize coastlines against waves and erosion."
+        },
+        {
+          id: "TF-3",
+          difficulty: "Easy",
+          script: "Open burning of garden rubbish in residential areas is legal in Malaysia as long as it is done at night.",
+          prompt: "Statement: Open burning of rubbish at night is permitted by law.",
+          answer: false,
+          explanation: "False. Open burning of rubbish is illegal in Malaysia regardless of the time of day."
+        },
+        {
+          id: "TF-4",
+          difficulty: "Easy",
+          script: "Carpooling and taking public transport help reduce the number of cars on the road, which lowers air pollution.",
+          prompt: "Statement: Using public transport can help decrease air pollution.",
+          answer: true,
+          explanation: "True. Fewer private vehicles on the road directly lowers exhaust emissions."
+        },
+        {
+          id: "TF-5",
+          difficulty: "Easy",
+          script: "Noise pollution from heavy construction and constant traffic in cities can disrupt sleep and increase stress levels.",
+          prompt: "Statement: High levels of urban noise have no effect on human health.",
+          answer: false,
+          explanation: "False. Chronic urban noise disrupts sleep and raises stress levels."
+        },
+        // MEDIUM (6-10)
+        {
+          id: "TF-6",
+          difficulty: "Medium",
+          script: "Chemical fertilisers and pesticides used on farms can wash into rivers during heavy rain, causing excessive algae growth that suffocates fish.",
+          prompt: "Statement: Agricultural runoff can lead to the death of fish in rivers.",
+          answer: true,
+          explanation: "True. Chemical runoff causes algal blooms that deplete oxygen and suffocate aquatic life."
+        },
+        {
+          id: "TF-7",
+          difficulty: "Medium",
+          script: "Malaysia's recycling rate has already reached eighty percent, meaning very little solid waste ends up in landfills today.",
+          prompt: "Statement: Most solid waste in Malaysia is currently recycled rather than sent to landfills.",
+          answer: false,
+          explanation: "False. Malaysia's recycling rate is far below 80%, and most solid waste still goes to landfills."
+        },
+        {
+          id: "TF-8",
+          difficulty: "Medium",
+          script: "Thermal pollution occurs when factories release heated water into rivers, lowering oxygen levels and harming aquatic ecosystems.",
+          prompt: "Statement: Hot water discharged by factories reduces the amount of oxygen available for fish.",
+          answer: true,
+          explanation: "True. Warmer water holds less dissolved oxygen, stressing or killing river organisms."
+        },
+        {
+          id: "TF-9",
+          difficulty: "Medium",
+          script: "The 5R concept—Rethink, Repair, Reuse, Reduce, and Recycle—encourages Malaysians to prevent waste before it is even created.",
+          prompt: "Statement: The 5R approach focuses only on recycling plastic bottles after they are thrown away.",
+          answer: false,
+          explanation: "False. The 5R framework includes Rethinking, Repairing, Reusing, and Reducing before Recycling."
+        },
+        {
+          id: "TF-10",
+          difficulty: "Medium",
+          script: "Solar panels installed on rooftops allow Malaysian households to generate clean electricity using abundant tropical sunlight.",
+          prompt: "Statement: Household solar panels can help reduce reliance on fossil fuels.",
+          answer: true,
+          explanation: "True. Rooftop solar harnesses tropical sunlight to produce clean renewable power."
+        },
+        // DIFFICULT (11-15)
+        {
+          id: "TF-11",
+          difficulty: "Difficult",
+          script: "Although Malaysia receives abundant rainfall throughout the year, severe river pollution has repeatedly forced water treatment plants in Selangor to shut down, leaving millions of residents without tap water.",
+          prompt: "Statement: Abundant rainfall prevents Malaysia from experiencing tap water disruptions.",
+          answer: false,
+          explanation: "False. Even with high rainfall, river contamination forces water treatment plants to shut down."
+        },
+        {
+          id: "TF-12",
+          difficulty: "Difficult",
+          script: "Biological control, such as using barn owls to hunt rats in oil palm plantations, protects crops while avoiding soil and water contamination from chemical rat poisons.",
+          prompt: "Statement: Using barn owls in plantations is an eco-friendly alternative to chemical pesticides.",
+          answer: true,
+          explanation: "True. Barn owls naturally control rat populations without polluting soil or waterways."
+        },
+        {
+          id: "TF-13",
+          difficulty: "Difficult",
+          script: "Leachate is a toxic liquid formed when rainwater filters through rotting rubbish in unlined landfills; if untreated, it seeps underground and contaminates groundwater supplies.",
+          prompt: "Statement: Leachate is a harmless liquid used to water plants near landfills.",
+          answer: false,
+          explanation: "False. Leachate is a toxic landfill runoff that threatens groundwater if left untreated."
+        },
+        {
+          id: "TF-14",
+          difficulty: "Difficult",
+          script: "While electric vehicles produce zero tailpipe emissions, their overall environmental benefit in Malaysia still depends partly on how much of the national power grid is generated from renewable sources rather than coal.",
+          prompt: "Statement: The environmental impact of electric vehicles is linked to how electricity is generated.",
+          answer: true,
+          explanation: "True. EV sustainability depends on whether the charging electricity comes from renewables or coal."
+        },
+        {
+          id: "TF-15",
+          difficulty: "Difficult",
+          script: "Addressing transboundary haze requires only local municipal fines in Malaysia, as regional diplomatic agreements among ASEAN nations have no role in preventing forest fires.",
+          prompt: "Statement: Regional cooperation among ASEAN countries is unnecessary for solving transboundary haze.",
+          answer: false,
+          explanation: "False. Because haze crosses national borders, ASEAN diplomatic cooperation is essential."
+        }
+      ],
+
+      fib: [
+        // EASY (1-5)
+        {
+          id: "FIB-1",
+          difficulty: "Easy",
+          script: "Smoke from factories and vehicles is a major cause of air pollution in Malaysian cities.",
+          sentenceBefore: "Smoke from factories and",
+          sentenceAfter: "is a major cause of air pollution in Malaysian cities.",
+          answer: "vehicles",
+          explanation: "The missing word spoken in the audio is 'vehicles'."
+        },
+        {
+          id: "FIB-2",
+          difficulty: "Easy",
+          script: "Students are encouraged to separate paper, glass, and plastic waste so that the materials can be recycled.",
+          sentenceBefore: "Students are encouraged to separate paper, glass, and plastic waste so that the materials can be",
+          sentenceAfter: ".",
+          answer: "recycled",
+          explanation: "The missing word spoken in the audio is 'recycled'."
+        },
+        {
+          id: "FIB-3",
+          difficulty: "Easy",
+          script: "Throwing rubbish into drains and rivers can cause serious water pollution and flash floods.",
+          sentenceBefore: "Throwing rubbish into drains and rivers can cause serious water pollution and flash",
+          sentenceAfter: ".",
+          answer: "floods",
+          explanation: "The missing word spoken in the audio is 'floods'."
+        },
+        {
+          id: "FIB-4",
+          difficulty: "Easy",
+          script: "Forests act as natural green lungs that absorb carbon dioxide and release fresh oxygen.",
+          sentenceBefore: "Forests act as natural green lungs that absorb",
+          sentenceAfter: "dioxide and release fresh oxygen.",
+          answer: "carbon",
+          explanation: "The missing word spoken in the audio is 'carbon'."
+        },
+        {
+          id: "FIB-5",
+          difficulty: "Easy",
+          script: "To save electricity at home, we should switch off lights and fans when leaving a room.",
+          sentenceBefore: "To save",
+          sentenceAfter: "at home, we should switch off lights and fans when leaving a room.",
+          answer: "electricity",
+          explanation: "The missing word spoken in the audio is 'electricity'."
+        },
+        // MEDIUM (6-10)
+        {
+          id: "FIB-6",
+          difficulty: "Medium",
+          script: "Uncontrolled logging and deforestation destroy the natural habitats of endangered wildlife like the Malayan tiger and orangutan.",
+          sentenceBefore: "Uncontrolled logging and",
+          sentenceAfter: "destroy the natural habitats of endangered wildlife like the Malayan tiger and orangutan.",
+          answer: "deforestation",
+          explanation: "The missing word spoken in the audio is 'deforestation'."
+        },
+        {
+          id: "FIB-7",
+          difficulty: "Medium",
+          script: "The Department of Environment monitors air quality across Malaysia using the Air Pollutant Index.",
+          sentenceBefore: "The Department of Environment monitors air quality across Malaysia using the Air Pollutant",
+          sentenceAfter: ".",
+          answer: "Index",
+          explanation: "The missing word spoken in the audio is 'Index' (API)."
+        },
+        {
+          id: "FIB-8",
+          difficulty: "Medium",
+          script: "Replacing single-use plastic straws with metal or bamboo alternatives helps protect marine turtles from choking.",
+          sentenceBefore: "Replacing single-use plastic straws with metal or bamboo alternatives helps protect marine",
+          sentenceAfter: "from choking.",
+          answer: "turtles",
+          explanation: "The missing word spoken in the audio is 'turtles'."
+        },
+        {
+          id: "FIB-9",
+          difficulty: "Medium",
+          script: "Excessive noise from highways and construction sites can lead to hearing damage and chronic stress.",
+          sentenceBefore: "Excessive noise from highways and construction sites can lead to hearing damage and chronic",
+          sentenceAfter: ".",
+          answer: "stress",
+          explanation: "The missing word spoken in the audio is 'stress'."
+        },
+        {
+          id: "FIB-10",
+          difficulty: "Medium",
+          script: "Rainwater harvesting systems allow schools and homes to collect rainwater for gardening and washing.",
+          sentenceBefore: "Rainwater",
+          sentenceAfter: "systems allow schools and homes to collect rainwater for gardening and washing.",
+          answer: "harvesting",
+          explanation: "The missing word spoken in the audio is 'harvesting'."
+        },
+        // DIFFICULT (11-15)
+        {
+          id: "FIB-11",
+          difficulty: "Difficult",
+          script: "Industrial effluent discharged illegally into waterways often contains heavy metals that poison aquatic ecosystems.",
+          sentenceBefore: "Industrial",
+          sentenceAfter: "discharged illegally into waterways often contains heavy metals that poison aquatic ecosystems.",
+          answer: "effluent",
+          explanation: "The missing word spoken in the audio is 'effluent' (liquid industrial waste)."
+        },
+        {
+          id: "FIB-12",
+          difficulty: "Difficult",
+          script: "Clearing hillside forests removes tree roots that hold the soil together, dramatically increasing the risk of landslides.",
+          sentenceBefore: "Clearing hillside forests removes tree roots that hold the soil together, dramatically increasing the risk of",
+          sentenceAfter: ".",
+          answer: "landslides",
+          explanation: "The missing word spoken in the audio is 'landslides'."
+        },
+        {
+          id: "FIB-13",
+          difficulty: "Difficult",
+          script: "Upcycling transforms discarded materials into higher-value products without breaking them down industrially.",
+          sentenceBefore: "",
+          sentenceAfter: "transforms discarded materials into higher-value products without breaking them down industrially.",
+          answer: "Upcycling",
+          explanation: "The missing word spoken in the audio is 'Upcycling'."
+        },
+        {
+          id: "FIB-14",
+          difficulty: "Difficult",
+          script: "Coral bleaching occurs when rising ocean temperatures and coastal pollution stress corals, causing them to turn white.",
+          sentenceBefore: "Coral",
+          sentenceAfter: "occurs when rising ocean temperatures and coastal pollution stress corals, causing them to turn white.",
+          answer: "bleaching",
+          explanation: "The missing word spoken in the audio is 'bleaching'."
+        },
+        {
+          id: "FIB-15",
+          difficulty: "Difficult",
+          script: "Achieving environmental sustainability requires balancing economic development with the protection of natural resources for future generations.",
+          sentenceBefore: "Achieving environmental",
+          sentenceAfter: "requires balancing economic development with the protection of natural resources for future generations.",
+          answer: "sustainability",
+          explanation: "The missing word spoken in the audio is 'sustainability'."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. PERSISTENT USER & RANKING STORAGE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "ecolisten_my_f5_leaderboard_v1";
+
+    const DEFAULT_USERS = [
+      { username: "Aisyah_5Sains1", stream: "5 Science", bestScores: { mcq: 1350, tf: 1400, fib: 1200 }, attemptsCount: 3 },
+      { username: "Hafiz_5Tek", stream: "5 Technology", bestScores: { mcq: 1200, tf: 1300, fib: 1150 }, attemptsCount: 3 },
+      { username: "MeiLing_5Akaun", stream: "5 Accounting", bestScores: { mcq: 1250, tf: 1100, fib: 1050 }, attemptsCount: 3 },
+      { username: "Kavita_5Sains2", stream: "5 Science", bestScores: { mcq: 1000, tf: 1150, fib: 950 }, attemptsCount: 3 },
+      { username: "Daniel_5Kemanusiaan", stream: "5 Arts", bestScores: { mcq: 850, tf: 950, fib: 750 }, attemptsCount: 2 }
+    ];
+
+    function loadLeaderboardData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
+          return [...DEFAULT_USERS];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [...DEFAULT_USERS];
+      }
+    }
+
+    function saveLeaderboardData(users) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+      } catch (e) {
+        console.warn("Storage unavailable:", e);
+      }
+    }
+
+    function getTotalScore(user) {
+      const s = user.bestScores || { mcq: 0, tf: 0, fib: 0 };
+      return (s.mcq || 0) + (s.tf || 0) + (s.fib || 0);
+    }
+
+    function getRankedUsers() {
+      const users = loadLeaderboardData();
+      return users
+        .map(u => ({ ...u, totalScore: getTotalScore(u) }))
+        .sort((a, b) => b.totalScore - a.totalScore);
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let currentUser = null;
+    let activeMode = "mcq"; // 'mcq' | 'tf' | 'fib' | 'all'
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let roundScore = 0;
+    let attemptsLeft = 2; // 2x Attempts before moving to next question
+    let questionResolved = false;
+    let sessionHistory = [];
+    let speechRate = 1.0;
+
+    // =========================================================================
+    // 4. LOGIN & NAVIGATION HANDLERS
+    // =========================================================================
+    function handleLogin() {
+      const input = document.getElementById("usernameInput");
+      const stream = document.getElementById("classSelect").value;
+      const err = document.getElementById("loginError");
+      const name = input.value.trim();
+
+      if (name.length < 2) {
+        err.classList.remove("hidden");
+        input.classList.add("border-rose-400");
+        return;
+      }
+      err.classList.add("hidden");
+      input.classList.remove("border-rose-400");
+
+      const users = loadLeaderboardData();
+      let existing = users.find(u => u.username.toLowerCase() === name.toLowerCase());
+      if (!existing) {
+        existing = {
+          username: name,
+          stream: stream,
+          bestScores: { mcq: 0, tf: 0, fib: 0 },
+          attemptsCount: 0
+        };
+        users.push(existing);
+        saveLeaderboardData(users);
+      }
+
+      currentUser = existing;
+      document.getElementById("headerUsername").textContent = currentUser.username;
+      document.getElementById("userBadge").classList.remove("hidden");
+      document.getElementById("userBadge").classList.add("flex");
+
+      showScreen("menuScreen");
+      refreshMenuStats();
+      showToast(`Logged in as ${currentUser.username}`, "👋");
+    }
+
+    function logoutUser() {
+      stopAudio();
+      currentUser = null;
+      document.getElementById("userBadge").classList.add("hidden");
+      document.getElementById("userBadge").classList.remove("flex");
+      document.getElementById("usernameInput").value = "";
+      showScreen("loginScreen");
+    }
+
+    function goHome() {
+      if (!currentUser) {
+        showScreen("loginScreen");
+        return;
+      }
+      stopAudio();
+      showScreen("menuScreen");
+      refreshMenuStats();
+    }
+
+    function showScreen(screenId) {
+      ["loginScreen", "menuScreen", "gameScreen", "resultsScreen"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(screenId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function refreshMenuStats() {
+      if (!currentUser) return;
+      const ranked = getRankedUsers();
+      const idx = ranked.findIndex(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
+      const me = ranked[idx] || currentUser;
+
+      document.getElementById("welcomeName").textContent = me.username;
+      document.getElementById("userBestScoreDisplay").textContent = `${getTotalScore(me).toLocaleString()} pts`;
+      document.getElementById("userRankPreview").textContent = idx >= 0 ? `Current Overall Rank: #${idx + 1} of ${ranked.length}` : "Rank: Unranked";
+
+      document.getElementById("best-mcq").textContent = `Best: ${me.bestScores.mcq || 0} pts`;
+      document.getElementById("best-tf").textContent = `Best: ${me.bestScores.tf || 0} pts`;
+      document.getElementById("best-fib").textContent = `Best: ${me.bestScores.fib || 0} pts`;
+    }
+
+    // =========================================================================
+    // 5. WEB SPEECH API (TEXT-TO-SPEECH LISTENING ENGINE)
+    // =========================================================================
+    function playCurrentAudio() {
+      const q = activeQuestions[currentIndex];
+      if (!q) return;
+
+      stopAudio();
+
+      const wave = document.getElementById("soundWave");
+      const statusText = document.getElementById("audioStatusText");
+
+      if ("speechSynthesis" in window) {
+        const utterance = new SpeechSynthesisUtterance(q.script);
+        utterance.lang = "en-GB"; // Clear British/Malaysian SPM exam accent standard
+        utterance.rate = speechRate;
+        utterance.pitch = 1.0;
+
+        // Prefer clear English voice if available
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v => v.lang.includes("en-GB") || v.lang.includes("en-AU") || v.lang.includes("en-US"));
+        if (preferred) utterance.voice = preferred;
+
+        utterance.onstart = () => {
+          wave.classList.add("playing");
+          statusText.textContent = "🔊 Playing spoken passage... Listen carefully!";
+          statusText.classList.add("text-emerald-700", "font-bold");
+        };
+
+        utterance.onend = () => {
+          wave.classList.remove("playing");
+          statusText.textContent = "Audio finished. Select or submit your answer below (or Replay).";
+          statusText.classList.remove("text-emerald-700", "font-bold");
+        };
+
+        utterance.onerror = () => {
+          wave.classList.remove("playing");
+          statusText.textContent = "Audio playback completed. You may replay anytime.";
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } else {
+        // Fallback if browser restricts SpeechSynthesis
+        wave.classList.add("playing");
+        statusText.textContent = "Speech synthesizer unavailable on this browser—revealing transcript.";
+        document.getElementById("transcriptRevealBox").classList.remove("hidden");
+        document.getElementById("transcriptText").textContent = `"${q.script}"`;
+        setTimeout(() => wave.classList.remove("playing"), 2000);
+      }
+    }
+
+    function stopAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      const wave = document.getElementById("soundWave");
+      if (wave) wave.classList.remove("playing");
+    }
+
+    function toggleSpeechRate() {
+      speechRate = speechRate === 1.0 ? 0.8 : 1.0;
+      document.getElementById("speedBtn").textContent = `Speed: ${speechRate.toFixed(1)}x`;
+      showToast(`Playback speed set to ${speechRate.toFixed(1)}x`, "🎚️");
+    }
+
+    // =========================================================================
+    // 6. GAMEPLAY ENGINE & 2x ATTEMPTS MECHANIC
+    // =========================================================================
+    function startGame(mode) {
+      activeMode = mode;
+      currentIndex = 0;
+      roundScore = 0;
+      sessionHistory = [];
+
+      if (mode === "mcq") {
+        activeQuestions = QUESTION_BANK.mcq.map(q => ({ ...q, type: "mcq" }));
+        document.getElementById("hudModeTitle").textContent = "Mode 1: Multiple Choice";
+      } else if (mode === "tf") {
+        activeQuestions = QUESTION_BANK.tf.map(q => ({ ...q, type: "tf" }));
+        document.getElementById("hudModeTitle").textContent = "Mode 2: True / False";
+      } else if (mode === "fib") {
+        activeQuestions = QUESTION_BANK.fib.map(q => ({ ...q, type: "fib" }));
+        document.getElementById("hudModeTitle").textContent = "Mode 3: Fill in the Blanks";
+      } else {
+        activeQuestions = [
+          ...QUESTION_BANK.mcq.map(q => ({ ...q, type: "mcq" })),
+          ...QUESTION_BANK.tf.map(q => ({ ...q, type: "tf" })),
+          ...QUESTION_BANK.fib.map(q => ({ ...q, type: "fib" }))
+        ];
+        document.getElementById("hudModeTitle").textContent = "All Modes Marathon (45 Tasks)";
+      }
+
+      showScreen("gameScreen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      stopAudio();
+      const q = activeQuestions[currentIndex];
+      attemptsLeft = 2; // Reset to 2 attempts for every new question
+      questionResolved = false;
+
+      // Update HUD
+      document.getElementById("hudQIndex").textContent = currentIndex + 1;
+      document.getElementById("hudQTotal").textContent = activeQuestions.length;
+      document.getElementById("hudScore").textContent = roundScore;
+      updateAttemptsUI();
+
+      // Difficulty Badge styling
+      const diffBadge = document.getElementById("hudDifficultyBadge");
+      diffBadge.textContent = q.difficulty;
+      diffBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold ";
+      if (q.difficulty === "Easy") diffBadge.classList.add("bg-emerald-100", "text-emerald-800");
+      else if (q.difficulty === "Medium") diffBadge.classList.add("bg-amber-100", "text-amber-800");
+      else diffBadge.classList.add("bg-rose-100", "text-rose-800");
+
+      // Progress Bar
+      const pct = ((currentIndex + 1) / activeQuestions.length) * 100;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      // Reset Transcript & Feedback
+      document.getElementById("transcriptRevealBox").classList.add("hidden");
+      document.getElementById("transcriptText").textContent = `"${q.script}"`;
+      document.getElementById("feedbackBanner").classList.add("hidden");
+      document.getElementById("audioStatusText").textContent = "Click the green play button to listen carefully before answering.";
+
+      // Lock Next Question Button until resolved
+      lockNextButton();
+
+      // Render Question Prompt & Answer Inputs based on type
+      const answerArea = document.getElementById("answerArea");
+      answerArea.innerHTML = "";
+
+      if (q.type === "mcq") {
+        document.getElementById("questionCategoryLabel").textContent = "Multiple Choice • Choose 1 Best Answer";
+        document.getElementById("questionPrompt").textContent = q.prompt;
+
+        const letters = ["A", "B", "C", "D"];
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.id = `mcq-opt-${idx}`;
+          btn.type = "button";
+          btn.onclick = () => submitMcqAnswer(idx);
+          btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center gap-3.5 font-semibold text-slate-800 group";
+          btn.innerHTML = `
+            <span class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-emerald-600 group-hover:text-white text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm sm:text-base">${opt}</span>
+          `;
+          answerArea.appendChild(btn);
+        });
+      } else if (q.type === "tf") {
+        document.getElementById("questionCategoryLabel").textContent = "True or False • Verify the Statement";
+        document.getElementById("questionPrompt").textContent = q.prompt;
+
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1";
+
+        [
+          { label: "TRUE", val: true, icon: "✔️" },
+          { label: "FALSE", val: false, icon: "✖️" }
+        ].forEach(item => {
+          const btn = document.createElement("button");
+          btn.id = `tf-opt-${item.val}`;
+          btn.type = "button";
+          btn.onclick = () => submitTfAnswer(item.val);
+          btn.className = "p-5 rounded-2xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition flex items-center justify-center gap-3 font-extrabold text-lg text-slate-800";
+          btn.innerHTML = `<span>${item.icon}</span><span>${item.label}</span>`;
+          grid.appendChild(btn);
+        });
+
+        answerArea.appendChild(grid);
+      } else if (q.type === "fib") {
+        document.getElementById("questionCategoryLabel").textContent = "Fill in the Blanks • Listen & Type the Missing Word";
+        document.getElementById("questionPrompt").textContent = "Complete the sentence below with the exact word from the audio:";
+
+        const box = document.createElement("div");
+        box.className = "bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-4";
+        box.innerHTML = `
+          <p class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed">
+            ${q.sentenceBefore}
+            <span class="inline-block px-3 py-0.5 mx-1 border-b-2 border-dashed border-cyan-600 text-cyan-700 font-extrabold">__________</span>
+            ${q.sentenceAfter}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              id="fibInput"
+              autocomplete="off"
+              placeholder="Type the missing word here..."
+              class="flex-1 px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:ring-4 focus:ring-cyan-500/15 outline-none font-bold text-base bg-white"
+              onkeydown="if(event.key==='Enter') submitFibAnswer()"
+            />
+            <button
+              id="fibSubmitBtn"
+              type="button"
+              onclick="submitFibAnswer()"
+              class="px-6 py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-sm shadow-md transition shrink-0"
+            >
+              Check Answer
+            </button>
+          </div>
+          <p id="fibHintLine" class="hidden text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl"></p>
+        `;
+        answerArea.appendChild(box);
+        setTimeout(() => {
+          const inp = document.getElementById("fibInput");
+          if (inp) inp.focus();
+        }, 120);
+      }
+    }
+
+    function updateAttemptsUI() {
+      const el = document.getElementById("attemptsHearts");
+      if (attemptsLeft === 2) el.innerHTML = "<span>❤️</span><span>❤️</span>";
+      else if (attemptsLeft === 1) el.innerHTML = "<span>❤️</span><span class='opacity-30'>🖤</span>";
+      else el.innerHTML = "<span class='opacity-30'>🖤</span><span class='opacity-30'>🖤</span>";
+    }
+
+    function lockNextButton() {
+      const btn = document.getElementById("nextQuestionBtn");
+      btn.disabled = true;
+      btn.className = "px-6 py-3.5 rounded-2xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed transition flex items-center gap-2";
+      btn.innerHTML = `<span>Next Question</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`;
+      document.getElementById("lockHintText").textContent = "🔒 Answer correctly or use your 2 attempts to unlock Next Question";
+    }
+
+    function unlockNextButton() {
+      const btn = document.getElementById("nextQuestionBtn");
+      const isLast = currentIndex === activeQuestions.length - 1;
+      btn.disabled = false;
+      btn.className = "px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 cursor-pointer transition flex items-center gap-2";
+      btn.innerHTML = `<span>${isLast ? "Finish & View Rankings" : "Next Question"}</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`;
+      document.getElementById("lockHintText").textContent = "✅ Question completed! Click Next Question to continue.";
+    }
+
+    // --- MCQ Submission Logic (2x Attempts) ---
+    function submitMcqAnswer(selectedIndex) {
+      if (questionResolved) return;
+      const q = activeQuestions[currentIndex];
+      const clickedBtn = document.getElementById(`mcq-opt-${selectedIndex}`);
+      const isCorrect = selectedIndex === q.answer;
+
+      if (isCorrect) {
+        const earned = attemptsLeft === 2 ? 100 : 50;
+        roundScore += earned;
+        document.getElementById("hudScore").textContent = roundScore;
+
+        clickedBtn.className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center gap-3.5 font-bold";
+        disableAllMcqButtons();
+        resolveQuestion(true, earned, q.options[selectedIndex], q.options[q.answer]);
+      } else {
+        attemptsLeft--;
+        updateAttemptsUI();
+        clickedBtn.disabled = true;
+        clickedBtn.className = "w-full text-left p-4 rounded-2xl border-2 border-rose-300 bg-rose-50/70 text-rose-800 opacity-65 cursor-not-allowed flex items-center gap-3.5 font-semibold animate-shake";
+
+        if (attemptsLeft === 1) {
+          showFeedback(
+            "warning",
+            "Attempt 1 Incorrect — 1 Attempt Remaining!",
+            "That option is incorrect. Listen to the audio clip again carefully and make your 2nd attempt before moving on."
+          );
+        } else {
+          // Highlight the right answer after 2nd failed attempt
+          const rightBtn = document.getElementById(`mcq-opt-${q.answer}`);
+          rightBtn.className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center gap-3.5 font-bold";
+          disableAllMcqButtons();
+          resolveQuestion(false, 0, q.options[selectedIndex], q.options[q.answer]);
+        }
+      }
+    }
+
+    function disableAllMcqButtons() {
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`mcq-opt-${i}`);
+        if (b) b.disabled = true;
+      }
+    }
+
+    // --- True / False Submission Logic (2x Attempts) ---
+    function submitTfAnswer(selectedBool) {
+      if (questionResolved) return;
+      const q = activeQuestions[currentIndex];
+      const clickedBtn = document.getElementById(`tf-opt-${selectedBool}`);
+      const isCorrect = selectedBool === q.answer;
+
+      if (isCorrect) {
+        const earned = attemptsLeft === 2 ? 100 : 50;
+        roundScore += earned;
+        document.getElementById("hudScore").textContent = roundScore;
+
+        clickedBtn.className = "p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center justify-center gap-3 font-extrabold text-lg";
+        document.getElementById("tf-opt-true").disabled = true;
+        document.getElementById("tf-opt-false").disabled = true;
+        resolveQuestion(true, earned, selectedBool ? "True" : "False", q.answer ? "True" : "False");
+      } else {
+        attemptsLeft--;
+        updateAttemptsUI();
+        clickedBtn.disabled = true;
+        clickedBtn.className = "p-5 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-800 opacity-60 cursor-not-allowed flex items-center justify-center gap-3 font-extrabold text-lg animate-shake";
+
+        if (attemptsLeft === 1) {
+          showFeedback(
+            "warning",
+            "Attempt 1 Incorrect — 1 Attempt Remaining!",
+            "Not quite! Re-play the audio and verify the statement carefully for your final attempt."
+          );
+        } else {
+          const rightBtn = document.getElementById(`tf-opt-${q.answer}`);
+          rightBtn.className = "p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center justify-center gap-3 font-extrabold text-lg";
+          document.getElementById("tf-opt-true").disabled = true;
+          document.getElementById("tf-opt-false").disabled = true;
+          resolveQuestion(false, 0, selectedBool ? "True" : "False", q.answer ? "True" : "False");
+        }
+      }
+    }
+
+    // --- Fill in the Blanks Submission Logic (2x Attempts) ---
+    function submitFibAnswer() {
+      if (questionResolved) return;
+      const q = activeQuestions[currentIndex];
+      const input = document.getElementById("fibInput");
+      const rawVal = input.value.trim();
+
+      if (!rawVal) {
+        showToast("Please type a word before checking!", "✍️");
+        input.focus();
+        return;
+      }
+
+      const isCorrect = rawVal.toLowerCase() === q.answer.toLowerCase();
+
+      if (isCorrect) {
+        const earned = attemptsLeft === 2 ? 100 : 50;
+        roundScore += earned;
+        document.getElementById("hudScore").textContent = roundScore;
+
+        input.disabled = true;
+        input.className = "flex-1 px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-extrabold text-base";
+        document.getElementById("fibSubmitBtn").disabled = true;
+        document.getElementById("fibSubmitBtn").classList.add("opacity-50", "cursor-not-allowed");
+        resolveQuestion(true, earned, rawVal, q.answer);
+      } else {
+        attemptsLeft--;
+        updateAttemptsUI();
+        input.classList.add("border-rose-400", "animate-shake");
+        setTimeout(() => input.classList.remove("animate-shake"), 450);
+
+        if (attemptsLeft === 1) {
+          const hintBox = document.getElementById("fibHintLine");
+          hintBox.classList.remove("hidden");
+          hintBox.textContent = `💡 Spelling Hint: Starts with "${q.answer[0].toUpperCase()}" and has ${q.answer.length} letters.`;
+          showFeedback(
+            "warning",
+            "Attempt 1 Incorrect — 1 Attempt Remaining!",
+            `"${rawVal}" is not the exact word. Check the spelling hint above, replay the audio, and try once more!`
+          );
+          input.focus();
+          input.select();
+        } else {
+          input.disabled = true;
+          input.value = q.answer;
+          input.className = "flex-1 px-4 py-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-extrabold text-base";
+          document.getElementById("fibSubmitBtn").disabled = true;
+          document.getElementById("fibSubmitBtn").classList.add("opacity-50", "cursor-not-allowed");
+          resolveQuestion(false, 0, rawVal, q.answer);
+        }
+      }
+    }
+
+    function resolveQuestion(isCorrect, earnedPts, userAnsText, correctAnsText) {
+      questionResolved = true;
+      const q = activeQuestions[currentIndex];
+      const attemptUsed = isCorrect ? (earnedPts === 100 ? "1st Try" : "2nd Try") : "Failed (2/2)";
+
+      // Reveal full audio transcript now that question is resolved
+      document.getElementById("transcriptRevealBox").classList.remove("hidden");
+
+      if (isCorrect) {
+        showFeedback(
+          "success",
+          earnedPts === 100 ? "Correct on 1st Attempt! (+100 pts)" : "Correct on 2nd Attempt! (+50 pts)",
+          q.explanation
+        );
+      } else {
+        showFeedback(
+          "error",
+          `Incorrect (0/2 Attempts Left) — Correct Answer: ${correctAnsText}`,
+          q.explanation
+        );
+      }
+
+      sessionHistory.push({
+        id: q.id,
+        difficulty: q.difficulty,
+        prompt: q.type === "fib" ? `${q.sentenceBefore} [${q.answer}] ${q.sentenceAfter}` : q.prompt,
+        script: q.script,
+        isCorrect,
+        attemptUsed,
+        earnedPts,
+        userAnswer: userAnsText,
+        correctAnswer: correctAnsText
+      });
+
+      unlockNextButton();
+    }
+
+    function showFeedback(type, title, message) {
+      const banner = document.getElementById("feedbackBanner");
+      const icon = document.getElementById("feedbackIcon");
+      const titleEl = document.getElementById("feedbackTitle");
+      const msgEl = document.getElementById("feedbackMessage");
+
+      banner.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "text-emerald-950", "bg-amber-50", "border-amber-300", "text-amber-950", "bg-rose-50", "border-rose-300", "text-rose-950");
+
+      if (type === "success") {
+        banner.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+        icon.textContent = "🎉";
+      } else if (type === "warning") {
+        banner.classList.add("bg-amber-50", "border-amber-300", "text-amber-950");
+        icon.textContent = "⚠️";
+      } else {
+        banner.classList.add("bg-rose-50", "border-rose-300", "text-rose-950");
+        icon.textContent = "❌";
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+    }
+
+    function goToNextQuestion() {
+      if (!questionResolved) return;
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishRound();
+      }
+    }
+
+    function confirmQuitGame() {
+      document.getElementById("quitModal").classList.remove("hidden");
+    }
+
+    function confirmQuitAction() {
+      document.getElementById("quitModal").classList.add("hidden");
+      goHome();
+    }
+
+    // =========================================================================
+    // 7. ROUND COMPLETION, SCORE SAVING & RANKING DISPLAY
+    // =========================================================================
+    function finishRound() {
+      stopAudio();
+
+      // Save user's best score to localStorage
+      const users = loadLeaderboardData();
+      const userIdx = users.findIndex(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
+
+      if (userIdx >= 0) {
+        const u = users[userIdx];
+        u.attemptsCount = (u.attemptsCount || 0) + 1;
+
+        if (activeMode === "all") {
+          // Split scores across the 3 modes (0-14 MCQ, 15-29 TF, 30-44 FIB)
+          const mcqPts = sessionHistory.slice(0, 15).reduce((sum, item) => sum + item.earnedPts, 0);
+          const tfPts = sessionHistory.slice(15, 30).reduce((sum, item) => sum + item.earnedPts, 0);
+          const fibPts = sessionHistory.slice(30, 45).reduce((sum, item) => sum + item.earnedPts, 0);
+
+          u.bestScores.mcq = Math.max(u.bestScores.mcq || 0, mcqPts);
+          u.bestScores.tf = Math.max(u.bestScores.tf || 0, tfPts);
+          u.bestScores.fib = Math.max(u.bestScores.fib || 0, fibPts);
+        } else {
+          u.bestScores[activeMode] = Math.max(u.bestScores[activeMode] || 0, roundScore);
+        }
+
+        currentUser = u;
+        saveLeaderboardData(users);
+      }
+
+      // Calculate Statistics
+      const totalQ = sessionHistory.length;
+      const correctCount = sessionHistory.filter(h => h.isCorrect).length;
+      const firstTryCount = sessionHistory.filter(h => h.attemptUsed === "1st Try").length;
+      const secondTryCount = sessionHistory.filter(h => h.attemptUsed === "2nd Try").length;
+      const accuracyPct = Math.round((correctCount / totalQ) * 100);
+
+      const ranked = getRankedUsers();
+      const myRank = ranked.findIndex(u => u.username.toLowerCase() === currentUser.username.toLowerCase()) + 1;
+
+      document.getElementById("resultUsername").textContent = currentUser.username;
+      document.getElementById("resRoundScore").textContent = `${roundScore.toLocaleString()} pts`;
+      document.getElementById("resAccuracy").textContent = `${accuracyPct}% (${correctCount}/${totalQ})`;
+      document.getElementById("resAttemptsBreakdown").textContent = `${firstTryCount} / ${secondTryCount}`;
+      document.getElementById("resOverallRank").textContent = `#${myRank} of ${ranked.length}`;
+
+      // Render Overall Ranking Table
+      document.getElementById("resultsLeaderboardContainer").innerHTML = buildLeaderboardHTML(ranked);
+
+      // Render Detailed Question-by-Question Review
+      const reviewContainer = document.getElementById("reviewListContainer");
+      reviewContainer.innerHTML = sessionHistory.map((item, idx) => `
+        <div class="p-4 rounded-2xl border ${item.isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"}">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-xs px-2.5 py-0.5 rounded-lg ${item.isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">
+                Q${idx + 1} • ${item.isCorrect ? "CORRECT" : "INCORRECT"}
+              </span>
+              <span class="text-xs font-bold text-slate-500">${item.difficulty} • ${item.attemptUsed}</span>
+            </div>
+            <span class="text-xs font-extrabold ${item.isCorrect ? "text-emerald-700" : "text-rose-700"}">+${item.earnedPts} pts</span>
+          </div>
+          <p class="text-sm font-bold text-slate-800">${item.prompt}</p>
+          <div class="mt-2 grid sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-white/80 p-2 rounded-xl border border-slate-200/70">
+              <span class="text-slate-500 font-semibold">Your Answer:</span>
+              <span class="font-bold ${item.isCorrect ? "text-emerald-700" : "text-rose-700"}">${item.userAnswer}</span>
+            </div>
+            <div class="bg-white/80 p-2 rounded-xl border border-slate-200/70">
+              <span class="text-slate-500 font-semibold">Correct Answer:</span>
+              <span class="font-bold text-emerald-800">${item.correctAnswer}</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 italic mt-2">🎧 Script: "${item.script}"</p>
+        </div>
+      `).join("");
+
+      showScreen("resultsScreen");
+    }
+
+    function replaySameMode() {
+      startGame(activeMode);
+    }
+
+    // =========================================================================
+    // 8. LEADERBOARD RENDERING & HELPERS
+    // =========================================================================
+    function buildLeaderboardHTML(rankedList) {
+      const medals = ["🥇", "🥈", "🥉"];
+      return `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b-2 border-slate-100 text-xs font-extrabold uppercase text-slate-400">
+              <th class="py-3 px-3">Rank</th>
+              <th class="py-3 px-3">Student</th>
+              <th class="py-3 px-3 hidden sm:table-cell">MCQ</th>
+              <th class="py-3 px-3 hidden sm:table-cell">T/F</th>
+              <th class="py-3 px-3 hidden sm:table-cell">Blanks</th>
+              <th class="py-3 px-3 text-right">Total Score</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-sm">
+            ${rankedList.map((u, idx) => {
+              const isMe = currentUser && u.username.toLowerCase() === currentUser.username.toLowerCase();
+              return `
+                <tr class="${isMe ? "bg-emerald-50/90 font-bold" : "hover:bg-slate-50"} transition">
+                  <td class="py-3.5 px-3 font-extrabold text-slate-700">
+                    ${medals[idx] || `#${idx + 1}`}
+                  </td>
+                  <td class="py-3.5 px-3">
+                    <div class="flex items-center gap-2">
+                      <span class="text-slate-900 font-bold">${u.username}</span>
+                      ${isMe ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase">You</span>' : ""}
+                    </div>
+                    <span class="text-xs text-slate-400 font-medium">${u.stream || "Form 5"}</span>
+                  </td>
+                  <td class="py-3.5 px-3 text-slate-600 hidden sm:table-cell">${u.bestScores?.mcq || 0}</td>
+                  <td class="py-3.5 px-3 text-slate-600 hidden sm:table-cell">${u.bestScores?.tf || 0}</td>
+                  <td class="py-3.5 px-3 text-slate-600 hidden sm:table-cell">${u.bestScores?.fib || 0}</td>
+                  <td class="py-3.5 px-3 text-right font-extrabold text-emerald-700">
+                    ${u.totalScore.toLocaleString()} pts
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openLeaderboardModal() {
+      const ranked = getRankedUsers();
+      document.getElementById("modalLeaderboardBody").innerHTML = buildLeaderboardHTML(ranked);
+      document.getElementById("leaderboardModal").classList.remove("hidden");
+    }
+
+    function closeLeaderboardModal() {
+      document.getElementById("leaderboardModal").classList.add("hidden");
+    }
+
+    // Copy Full HTML Source for Canva Code
+    function copySourceForCanva() {
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = fullHtml;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Full HTML copied! Paste directly into Canva AI / Canva Code.", "📋");
+      } catch (err) {
+        showToast("Use the editor panel to copy the HTML code.", "ℹ️");
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = "✅") {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMsg").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    // Preload speech voices
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+  </script>
+</body>
+</html>
